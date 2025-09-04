@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Game Né Chướng Ngại Vật</title>
+  <style>
+    body {
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #111;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+    #game {
+      position: relative;
+      width: 400px;
+      height: 600px;
+      background: #222;
+      overflow: hidden;
+      border: 3px solid #fff;
+    }
+    #player {
+      position: absolute;
+      bottom: 20px;
+      left: 180px;
+      width: 40px;
+      height: 40px;
+      background: lime;
+    }
+    .obstacle {
+      position: absolute;
+      top: 0;
+      width: 40px;
+      height: 40px;
+      background: red;
+    }
+    #score {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 20px;
+    }
+    #gameOver {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 30px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="game">
+    <div id="player"></div>
+    <div id="score">Điểm: 0</div>
+    <div id="gameOver">💀 Game Over 💀</div>
+  </div>
+
+  <script>
+    const game = document.getElementById("game");
+    const player = document.getElementById("player");
+    const scoreDisplay = document.getElementById("score");
+    const gameOverText = document.getElementById("gameOver");
+
+    let playerX = 180;
+    let score = 0;
+    let isGameOver = false;
+
+    // Di chuyển nhân vật
+    document.addEventListener("keydown", (e) => {
+      if (isGameOver) return;
+      if (e.key === "ArrowLeft" && playerX > 0) {
+        playerX -= 20;
+      } else if (e.key === "ArrowRight" && playerX < 360) {
+        playerX += 20;
+      }
+      player.style.left = playerX + "px";
+    });
+
+    // Tạo chướng ngại vật
+    function createObstacle() {
+      if (isGameOver) return;
+      const obstacle = document.createElement("div");
+      obstacle.classList.add("obstacle");
+      obstacle.style.left = Math.floor(Math.random() * 10) * 40 + "px";
+      game.appendChild(obstacle);
+
+      let obstacleY = 0;
+      const fall = setInterval(() => {
+        if (isGameOver) {
+          clearInterval(fall);
+          obstacle.remove();
+          return;
+        }
+
+        obstacleY += 5;
+        obstacle.style.top = obstacleY + "px";
+
+        // Va chạm
+        const playerRect = player.getBoundingClientRect();
+        const obsRect = obstacle.getBoundingClientRect();
+        if (
+          playerRect.left < obsRect.right &&
+          playerRect.right > obsRect.left &&
+          playerRect.top < obsRect.bottom &&
+          playerRect.bottom > obsRect.top
+        ) {
+          gameOver();
+          clearInterval(fall);
+        }
+
+        // Khi rơi ra khỏi màn hình
+        if (obstacleY > 600) {
+          obstacle.remove();
+          score++;
+          scoreDisplay.textContent = "Điểm: " + score;
+          clearInterval(fall);
+        }
+      }, 30);
+
+      setTimeout(createObstacle, 1000); // Sinh thêm chướng ngại vật mỗi giây
+    }
+
+    function gameOver() {
+      isGameOver = true;
+      gameOverText.style.display = "block";
+    }
+
+    createObstacle();
+  </script>
+</body>
+</html>
